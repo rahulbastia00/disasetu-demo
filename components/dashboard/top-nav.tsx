@@ -14,6 +14,8 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from '@/hooks/useAuth'
+import { getIsQuizActive, QUIZ_STATE_EVENT } from '@/lib/quiz'
+import { usePathname } from 'next/navigation'
 
 type TopNavProps = {
     isSidebarCollapsed: boolean
@@ -21,8 +23,10 @@ type TopNavProps = {
 
 export function TopNav({ isSidebarCollapsed }: TopNavProps) {
     const { logout } = useAuth()
+    const pathname = usePathname()
 
     const [isDesktop, setIsDesktop] = useState(false)
+    const [isQuizTabVisible, setIsQuizTabVisible] = useState(false)
 
     useEffect(() => {
         if (typeof window === 'undefined') return
@@ -32,6 +36,25 @@ export function TopNav({ isSidebarCollapsed }: TopNavProps) {
         handleResize()
         window.addEventListener('resize', handleResize)
         return () => window.removeEventListener('resize', handleResize)
+    }, [])
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return
+
+        const sync = () => setIsQuizTabVisible(getIsQuizActive())
+        sync()
+
+        const onStorage = (e: StorageEvent) => {
+            if (!e.key) return
+            sync()
+        }
+
+        window.addEventListener('storage', onStorage)
+        window.addEventListener(QUIZ_STATE_EVENT, sync)
+        return () => {
+            window.removeEventListener('storage', onStorage)
+            window.removeEventListener(QUIZ_STATE_EVENT, sync)
+        }
     }, [])
 
     const sidebarWidth = isDesktop ? (isSidebarCollapsed ? 72 : 270) : 0
@@ -53,6 +76,18 @@ export function TopNav({ isSidebarCollapsed }: TopNavProps) {
                 </div> */}
                 <nav className="hidden md:flex items-center gap-8">
                     <Link className="text-[#1b140d] dark:text-gray-100 text-sm font-semibold border-b-2 border-[#ee8c2b] pb-1" href="/dashboard/student">Dashboard</Link>
+                    {isQuizTabVisible ? (
+                        <Link
+                            className={
+                                pathname?.startsWith('/dashboard/student/quiz')
+                                    ? 'text-[#1b140d] dark:text-gray-100 text-sm font-semibold border-b-2 border-[#ee8c2b] pb-1'
+                                    : 'text-[#1b140d]/60 dark:text-gray-400 text-sm font-medium hover:text-[#ee8c2b] transition-colors'
+                            }
+                            href="/dashboard/student/quiz"
+                        >
+                            Quiz
+                        </Link>
+                    ) : null}
                     <button
                         type="button"
                         className="text-[#1b140d]/60 dark:text-gray-400 text-sm font-medium hover:text-[#ee8c2b] transition-colors"

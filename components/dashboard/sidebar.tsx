@@ -27,6 +27,7 @@ import { toast } from 'react-hot-toast'
 const ALLOWED_ROUTES = new Set([
     '/dashboard/student',
     '/dashboard/student/profile',
+    '/dashboard/student/resume',
     '/dashboard/corporate',
     '/dashboard/college',
     '/dashboard/admin',

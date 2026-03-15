@@ -9,6 +9,9 @@ import { useAuth } from '@/hooks/useAuth'
 const DEMO_DASHBOARD_ROUTES = new Set([
     '/dashboard/student',
     '/dashboard/student/profile',
+    '/dashboard/student/career-dispatch',
+    '/dashboard/student/quiz',
+    '/dashboard/student/resume',
     '/dashboard/corporate',
     '/dashboard/college',
     '/dashboard/admin',
